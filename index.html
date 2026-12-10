@@ -2,6 +2,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
 html,body{margin:0;height:100%;background:#071a12;color:var(--ink);font-family:system-ui,'Segoe UI',Tahoma,Arial,sans-serif;overflow:hidden;direction:rtl}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+#cv2{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}#hud{z-index:2}#mini{image-rendering:pixelated}
 #hud{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .pn{background:rgba(10,38,27,.82);border:1px solid rgba(217,164,65,.55);border-radius:10px;padding:4px 9px;font-size:13px;line-height:1.35;}
 .gold{color:var(--gold2)}.small{font-size:11px;opacity:.85}
@@ -45,7 +46,7 @@ input[type=range]{width:160px;direction:ltr;touch-action:pan-x}select,input[type
 .fl{position:fixed;font-weight:800;font-size:20px;pointer-events:none;animation:up 1.4s forwards;z-index:12;text-shadow:0 1px 3px #000}@keyframes up{to{transform:translateY(-70px);opacity:0}}
 #pray{position:absolute;bottom:200px;left:50%;transform:translateX(-50%)}
 @media (max-height:380px){#mini{display:none}#bL,#bR{width:82px;height:82px}#bG{width:92px;height:92px}#bB{width:82px;height:82px;right:120px}#bR{left:106px}#spd{position:absolute;bottom:122px;left:16px;display:flex;gap:6px;align-items:flex-end}}
-</style></head><body><canvas id="cv"></canvas><div id="hud"></div><div id="fl"></div><div id="banner"></div><div id="modal"><div id="box"><div id="tabs"></div><div id="body"></div></div></div><div id="start"></div><script>// ===== مدن العالم الإسلامي: id|رمز|دولة|مدينة|عرض|طول|منطقة زمنية|نمط|يمين/يسار|عملة|مساجد|محطات|معالم =====
+</style></head><body><canvas id="cv"></canvas><canvas id="cv2"></canvas><div id="hud"></div><div id="fl"></div><div id="banner"></div><div id="modal"><div id="box"><div id="tabs"></div><div id="body"></div></div></div><div id="start"></div><script>// ===== مدن العالم الإسلامي: id|رمز|دولة|مدينة|عرض|طول|منطقة زمنية|نمط|يمين/يسار|عملة|مساجد|محطات|معالم =====
 // الأنماط: maghreb egypt gulf yemen levant iraq ottoman turq south nusa sahel
 const CITY_RAW=`
 MA|المغرب|فاس|34.03|-5.0|1|maghreb|r|درهم|جامع القرويين;مسجد الأندلس;جامع الأندلسيين|باب بوجلود;الملاح;سوق عين النقبي;المحطة الطرقية|باب بوجلود;جامعة القرويين;حديقة جنان السبيل
@@ -344,7 +345,7 @@ const SKEY='md_save_v1',SBK='md_save_bk';
 const cur=()=>CITY?CITY.cur:'درهم';
 function defS(){return{v:1,name:'السائق',money:1500,xp:0,vehicles:{old:1},cur:'old',up:{eng:0,brk:0,tank:0,seat:0},color:'#e8e2d0',deco:'zel',sticker:'crescent',t:tOfHijri(1448,1,1,0)+6*60+10,hOff:0,rep:{MA:0},disc:[],done:0,fines:0,paxN:0,trips:0,km:0,mosq:{},month:{pax:0,trips:0,mosq:{},profit:0,fines:0,best:0,disc:0,key:''},archive:[],company:{vans:0,drivers:0,day:-1},
  van:null,fuel:null,dmg:0,hist:{ratings:[],},
- set:{vol:.8,adhan:true,muezzin:'tts',adhanUrl:'',radio:true,speed:2,quality:2,cal:'both',hijriAdj:0,deco:true,cam:'north',ctl:'btn',shake:true,tz:1},
+ set:{vol:.8,adhan:true,muezzin:'tts',adhanUrl:'',radio:true,speed:2,quality:2,pix:2,cal:'both',hijriAdj:0,deco:true,cam:'north',ctl:'btn',shake:true,tz:1},
  rad:{s:1,rec:0,vol:.8,on:false},started:false}}
 let S=defS();
 function loadS(){const tryK=k=>{try{const r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}};let d=tryK(SKEY)||tryK(SBK);if(!d)return false;
@@ -585,7 +586,11 @@ function initRender(){CV=document.getElementById('cv');CX=CV.getContext('2d',{al
  const p=mkC(128,128),c=p.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,128,128);let s=7;for(let i=0;i<900;i++){s=(s*16807)%2147483647;const x=s%128;s=(s*16807)%2147483647;const y=s%128;c.fillStyle=`rgba(${s%2?0:255},${s%2?0:255},${s%2?0:255},${.05+(s%9)/90})`;c.fillRect(x,y,1+s%2,1+s%2)}PAT=p;
  window.addEventListener('resize',resizeR);resizeR()}
 let RS=1;function setRS(x){RS=x;resizeR()}
-function resizeR(){const dpr=Math.min(window.devicePixelRatio||1,S.set.quality>=2?1.5:1)*RS;const w=CV.clientWidth,h=CV.clientHeight;CV.width=Math.round(w*dpr);CV.height=Math.round(h*dpr);SCW=CV.width;SCH=CV.height;DK.width=Math.max(8,SCW>>2);DK.height=Math.max(8,SCH>>2)}
+function resizeR(){const px=S.set.pix==null?2:S.set.pix;const w=CV.clientWidth,h=CV.clientHeight;const f=(px<=1?Math.min(window.devicePixelRatio||1,S.set.quality>=2?1.5:1):1/px)*RS;
+ CV.width=Math.max(64,Math.round(w*f));CV.height=Math.max(32,Math.round(h*f));SCW=CV.width;SCH=CV.height;CV.style.imageRendering=px<=1?'auto':'pixelated';CX.imageSmoothingEnabled=px<=1;
+ DK.width=Math.max(8,SCW>>1);DK.height=Math.max(8,SCH>>1);
+ const c2=$('cv2');if(c2){const d=Math.min(window.devicePixelRatio||1,2);c2.width=Math.round(w*d);c2.height=Math.round(h*d);c2.getContext('2d').setTransform(d,0,0,d,0,0)}
+ tilesReset&&tilesReset()}
 let patFill=null;
 // ===== أدوات رسم =====
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
@@ -791,12 +796,16 @@ function drawFx(c){for(const f of G.fx){c.globalAlpha=Math.max(0,1-f.t/f.life);c
 // ===== المسار ونقطة الوجهة =====
 function drawRoute(c,time){if(G.route&&G.route.length>1){c.strokeStyle='rgba(60,200,255,.85)';c.lineWidth=1.1;c.lineJoin='round';c.lineCap='round';c.setLineDash([2.2,1.6]);c.lineDashOffset=-time*4;c.beginPath();const cx0=G.cam.x,cy0=G.cam.y,nr=p=>Math.abs(p.x-cx0)<220&&Math.abs(p.y-cy0)<220;let pen=false;for(let i=0;i<G.route.length;i++){const p=G.route[i],q=i?G.route[i-1]:p;if(nr(p)||nr(q)){if(!pen){c.moveTo(q.x,q.y);pen=true}c.lineTo(p.x,p.y)}else pen=false}c.stroke();c.setLineDash([])}
  const t=G.tgt;if(t){const pul=1+Math.sin(time*5)*.15;c.strokeStyle='#ffd45a';c.lineWidth=.5;c.beginPath();c.arc(t.x,t.y,3.2*pul,0,7);c.stroke();c.fillStyle='rgba(255,212,90,.25)';c.beginPath();c.arc(t.x,t.y,3.2*pul,0,7);c.fill()}}
-function drawBubbles(c,z){for(const b of G.bubbles){const a=Math.min(1,(b.life-b.t)*2,b.t*6+.2);c.save();c.globalAlpha=Math.max(0,a);c.font='bold '+(13/z)+'px sans-serif';const w=c.measureText(b.txt).width+8/z,h=18/z,x=b.x-w/2,y=b.y-3-h-b.t*.8;c.fillStyle='rgba(12,30,20,.88)';rr(c,x,y,w,h,5/z);c.fill();c.strokeStyle=b.col;c.lineWidth=1.2/z;c.stroke();c.fillStyle=b.col;c.textAlign='center';c.direction='rtl';c.fillText(b.txt,b.x,y+h*.7);c.restore()}}
+function drawBubbles(cam,z){const c2=$('cv2');if(!c2)return;const c=c2.getContext('2d');const w=CV.clientWidth,h=CV.clientHeight;c.clearRect(0,0,w,h);if(!G.bubbles.length)return;const f=w/SCW,cs=Math.cos(cam.rot),sn=Math.sin(cam.rot);
+ for(const b of G.bubbles){const a=Math.min(1,(b.life-b.t)*2,b.t*6+.2);const dx=b.x-cam.x,dy=b.y-cam.y;const sx=(SCW/2+(dx*cs-dy*sn)*z)*f,sy=(SCH/2+(dx*sn+dy*cs)*z)*f-b.t*10;if(sx<-60||sx>w+60||sy<-30||sy>h+30)continue;
+  c.save();c.globalAlpha=Math.max(0,a);c.font='bold 13px sans-serif';const tw=c.measureText(b.txt).width+14,th=20,x=sx-tw/2,y=sy-th-12;c.fillStyle='rgba(12,30,20,.9)';rr(c,x,y,tw,th,6);c.fill();c.strokeStyle=b.col;c.lineWidth=1.3;c.stroke();c.beginPath();c.moveTo(sx-4,y+th);c.lineTo(sx,y+th+5);c.lineTo(sx+4,y+th);c.fillStyle='rgba(12,30,20,.9)';c.fill();c.fillStyle=b.col;c.textAlign='center';c.direction='rtl';c.fillText(b.txt,sx,y+14);c.restore()}}
 // ===== بلاط ثابت مخزَّن (يرسم العالم مرة واحدة ثم يُنسخ كل إطار) =====
 const TILE=28,PAD=1.2;let TC=new Map(),TPX=14,tkey='',frameNo=0,BUILD_SYNC=true;const SUN0={a:.75,dx:.35,dy:.5};
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+function posterize(cv){const c=cv.getContext('2d'),W=cv.width,H=cv.height,id=c.getImageData(0,0,W,H),d=id.data,L=12,st=255/(L-1),mx=255;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=(y*W+x)*4,t=0;for(let q=0;q<3;q++){let v=d[o+q]+t;v=v<0?0:v>mx?mx:v;d[o+q]=Math.round(Math.round(v/st)*st)}}c.putImageData(id,0,0)}
 function tilesReset(){TC.clear();BUILD_SYNC=true}
 function buildTile(i,j){const px=Math.ceil((TILE+2*PAD)*TPX),cv=mkC(px,px),c=cv.getContext('2d');c.scale(TPX,TPX);const x0=i*TILE-PAD,y0=j*TILE-PAD;c.translate(-x0,-y0);
- const vw={x0:x0,y0:y0,x1:x0+TILE+2*PAD,y1:y0+TILE+2*PAD};c.save();c.beginPath();c.rect(x0,y0,TILE+2*PAD,TILE+2*PAD);c.clip();drawWorld(c,vw,false,SUN0,0);drawDeco(c,vw,0);c.restore();
+ const vw={x0:x0,y0:y0,x1:x0+TILE+2*PAD,y1:y0+TILE+2*PAD};c.save();c.beginPath();c.rect(x0,y0,TILE+2*PAD,TILE+2*PAD);c.clip();drawWorld(c,vw,false,SUN0,0);drawDeco(c,vw,0);c.restore();if(S.set.pix!==1)posterize(cv);
  const t={cv,u:frameNo};TC.set(i+','+j,t);return t}
 const inB=(i,j)=>!((i+1)*TILE<BOUND.x0||i*TILE>BOUND.x1||(j+1)*TILE<BOUND.y0||j*TILE>BOUND.y1);
 function drawTiles(c,vw){const i0=Math.floor(vw.x0/TILE),i1=Math.floor(vw.x1/TILE),j0=Math.floor(vw.y0/TILE),j1=Math.floor(vw.y1/TILE);const miss=[];
@@ -814,22 +823,22 @@ function mkSprites(){LSPR=mkC(64,64);const c=LSPR.getContext('2d');const g=c.cre
 function drawFrame(time){if(!CX||!CITY)return;const c=CX,v=G.van;if(!v)return;frameNo++;if(!LSPR)mkSprites();
  const sky=G.sky||{light:1},light=sky.light==null?1:sky.light,night=light<.55;
  const cam=G.cam;const k=SCH/400;const z=cam.z*k*(S.set.zoom||1);
- const tp=Math.min(20,Math.max(8,Math.round(SCH/RS/400*15)));if(Math.abs(tp-TPX)>3){TPX=tp;tilesReset()}
+ if(Math.abs(z-TPX)>.2){TPX=z;tilesReset()}
  const ss=G.season||{},dk=(ss.ramadan?1:0)+''+(ss.last10?1:0)+(ss.fitr?1:0)+(ss.adha?1:0)+(ss.mawlid?1:0)+(ss.hajj?1:0)+(S.set.deco?1:0)+CITY.id;if(dk!==tkey){tkey=dk;tilesReset()}
- const sp=Math.abs(v.v);const tz=(cam.z0||15)*(1-Math.min(sp,22)/90);cam.z+=(tz-cam.z)*.03;
+ cam.z=cam.z0||15;
  const tx=v.x+Math.cos(v.h)*v.v*.6,ty=v.y+Math.sin(v.h)*v.v*.6;cam.x+=(tx-cam.x)*.12;cam.y+=(ty-cam.y)*.12;
  const rot=S.set.cam==='rot'?-v.h-Math.PI/2:0;cam.rot+=normA(rot-cam.rot)*.08;
  const sh=cam.shake||0;cam.shake=sh*.9;
- c.setTransform(1,0,0,1,0,0);
- c.save();c.translate(SCW/2+(sh>.02?(Math.random()-.5)*sh*14:0),SCH/2+(sh>.02?(Math.random()-.5)*sh*14:0));c.scale(z,z);c.rotate(cam.rot);c.translate(-cam.x,-cam.y);
+ c.setTransform(1,0,0,1,0,0);const pxm=S.set.pix!==1,snx=pxm?Math.round(cam.x*z)/z:cam.x,sny=pxm?Math.round(cam.y*z)/z:cam.y;
+ c.save();c.translate(Math.round(SCW/2+(sh>.02?(Math.random()-.5)*sh*6:0)),Math.round(SCH/2+(sh>.02?(Math.random()-.5)*sh*6:0)));c.scale(z,z);c.rotate(cam.rot);c.translate(-snx,-sny);
  const R=Math.hypot(SCW,SCH)/2/z+3,vw={x0:cam.x-R,y0:cam.y-R,x1:cam.x+R,y1:cam.y+R};
  drawTiles(c,vw);drawLights(c,vw);
  if(G.mission&&G.mission.type!=='explore'&&v.pax.length===0&&!G.mission.delivered){const st=STATIONS[G.mission.from];if(st){c.strokeStyle='#ffd45a';c.lineWidth=.4;c.beginPath();c.arc(st.x,st.y,3.4+Math.sin(time*5)*.3,0,7);c.stroke()}}
  drawRoute(c,time);drawActors(c,vw,night,time);
- drawVan(c,v,time,night);drawFx(c);drawBubbles(c,z);
- c.restore();
+ drawVan(c,v,time,night);drawFx(c);
+ c.restore();drawBubbles(cam,z);
  if(light<.98){const a=(1-light)*.82;DX.setTransform(1,0,0,1,0,0);DX.globalCompositeOperation='source-over';DX.globalAlpha=1;DX.fillStyle=`rgba(6,10,32,${a})`;DX.fillRect(0,0,DK.width,DK.height);
-  DX.globalCompositeOperation='destination-out';const q=.25,cs=Math.cos(cam.rot),sn=Math.sin(cam.rot);
+  DX.globalCompositeOperation='destination-out';const q=.5,cs=Math.cos(cam.rot),sn=Math.sin(cam.rot);
   const hole=(x,y,r,al)=>{const dx=x-cam.x,dy=y-cam.y,p=(SCW/2+(dx*cs-dy*sn)*z)*q,qy=(SCH/2+(dx*sn+dy*cs)*z)*q,rr2=r*z*q;if(p<-rr2||p>DK.width+rr2||qy<-rr2||qy>DK.height+rr2)return;DX.globalAlpha=al;DX.drawImage(LSPR,p-rr2,qy-rr2,rr2*2,rr2*2)};
   for(const l of LAMPS){if(Math.abs(l.x-cam.x)<R+9&&Math.abs(l.y-cam.y)<R+9)hole(l.x,l.y,9,.7)}for(const m of MOSQUES)if(m.door&&Math.abs(m.door.x-cam.x)<R+16&&Math.abs(m.door.y-cam.y)<R+16)hole(m.door.x,m.door.y,16,.85);for(const st of STATIONS)if(Math.abs(st.x-cam.x)<R+6&&Math.abs(st.y-cam.y)<R+6)hole(st.x,st.y,6,.6);
   for(const a of G.ai)if(Math.abs(a.x-cam.x)<R&&Math.abs(a.y-cam.y)<R)hole(a.x+Math.cos(a.h)*6,a.y+Math.sin(a.h)*6,7,.6);
@@ -839,14 +848,14 @@ function drawFrame(time){if(!CX||!CITY)return;const c=CX,v=G.van;if(!v)return;fr
  if(light>.55&&light<.8){c.fillStyle='rgba(255,140,60,.08)';c.fillRect(0,0,SCW,SCH)}}
 // ===== خريطة مصغّرة =====
 let MINI=null;
-function buildMini(){const w=360,h=Math.round(w*(BOUND.y1-BOUND.y0)/(BOUND.x1-BOUND.x0));MINI=mkC(w,h);const c=MINI.getContext('2d');const s=w/(BOUND.x1-BOUND.x0);MINI.s=s;c.scale(s,s);c.translate(-BOUND.x0,-BOUND.y0);
+function buildMini(){const w=140,h=Math.round(w*(BOUND.y1-BOUND.y0)/(BOUND.x1-BOUND.x0));MINI=mkC(w,h);const c=MINI.getContext('2d');const s=w/(BOUND.x1-BOUND.x0);MINI.s=s;c.scale(s,s);c.translate(-BOUND.x0,-BOUND.y0);
  c.fillStyle=STY.ground;c.fillRect(BOUND.x0,BOUND.y0,BOUND.x1-BOUND.x0,BOUND.y1-BOUND.y0);
  for(const B of BLOCKS){const r=B.r;c.fillStyle=B.type==='park'?'#6fa05a':B.type==='field'?'#a9a05a':B.type==='mosque'?'#2f7a45':'#d8ccae';c.fillRect(r.x0,r.y0,r.x1-r.x0,r.y1-r.y0)}
  c.fillStyle='#55555a';for(let i=0;i<=NX;i++)c.fillRect(XS[i]-VW[i]/2,0,VW[i],YS[NY]);for(let j=0;j<=NY;j++)c.fillRect(0,YS[j]-HW[j]/2,XS[NX],HW[j]);
  c.fillStyle='#ffd45a';for(const m of MOSQUES){c.beginPath();c.arc(m.door.x,m.door.y,6,0,7);c.fill()}
  c.fillStyle='#3cc8ff';for(const st of STATIONS){c.beginPath();c.arc(st.x,st.y,5,0,7);c.fill()}
  if(SERV.gas){c.fillStyle='#e8503a';c.beginPath();c.arc(SERV.gas.x,SERV.gas.y,6,0,7);c.fill()}if(SERV.garage){c.fillStyle='#4a90e0';c.beginPath();c.arc(SERV.garage.x,SERV.garage.y,6,0,7);c.fill()}}
-function drawMini(cv,full){if(!MINI||!G.van)return;const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);const sc=Math.min(cv.width/MINI.width,cv.height/MINI.height);const ox=(cv.width-MINI.width*sc)/2,oy=(cv.height-MINI.height*sc)/2;c.drawImage(MINI,ox,oy,MINI.width*sc,MINI.height*sc);
+function drawMini(cv,full){if(!MINI||!G.van)return;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.clearRect(0,0,cv.width,cv.height);const sc=Math.min(cv.width/MINI.width,cv.height/MINI.height);const ox=(cv.width-MINI.width*sc)/2,oy=(cv.height-MINI.height*sc)/2;c.drawImage(MINI,ox,oy,MINI.width*sc,MINI.height*sc);
  const f=(x,y)=>[ox+(x-BOUND.x0)*MINI.s*sc,oy+(y-BOUND.y0)*MINI.s*sc];
  if(G.route&&G.route.length>1){c.strokeStyle='#3cc8ff';c.lineWidth=full?3:2;c.beginPath();G.route.forEach((p,k)=>{const[x,y]=f(p.x,p.y);k?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()}
  if(G.tgt){const[x,y]=f(G.tgt.x,G.tgt.y);c.fillStyle='#ffd45a';c.beginPath();c.arc(x,y,full?7:5,0,7);c.fill()}
@@ -969,12 +978,13 @@ function tSet(b){const s=S.set;const opt=(k,arr)=>arr.map(a=>`<span class="chip 
  <div class="row"><div class="g">تعديل الهجري: ${opt('hijriAdj',[[-1,'-1'],[0,'0'],[1,'+1']])}</div></div>
  <div class="row"><div class="g">الكاميرا: ${opt('cam',[['north','ثابتة للشمال'],['rot','تدور مع السيارة']])}</div></div>
  <div class="row"><div class="g">عرض معدل الإطارات: ${opt('fps',[[true,'تشغيل'],[false,'إيقاف']])}</div></div>
+ <div class="row"><div class="g">أسلوب الرسم: ${opt('pix',[[1,'ناعم'],[2,'بكسل دقيق'],[3,'بكسل متوسط'],[4,'بكسل كبير']])}</div></div>
  <div class="row"><div class="g">الجودة: ${opt('quality',[[1,'منخفضة'],[2,'عالية']])}</div></div>
  <div class="row"><div class="g">زينة المواسم: ${opt('deco',[[true,'تشغيل'],[false,'إيقاف']])}</div></div>
  <h3>الانتقال في الزمن</h3><div class="row"><div class="g">${[['muh','1 محرم 1448'],['sha','1 شعبان'],['ram','1 رمضان'],['fit','عيد الفطر'],['adh','عيد الأضحى'],['maw','المولد النبوي']].map(a=>`<span class="chip" data-j="${a[0]}">${a[1]}</span>`).join('')}</div></div>
  <div class="row"><div class="g"><button class="btn sec" id="nw">لعبة جديدة (تصفير)</button> <button class="btn sec" id="ex">نسخ الحفظ</button> <button class="btn sec" id="im">استعادة من نص</button></div></div>`;
  $('tad').onclick=()=>{closeMenu();playAdhan(3)};$('sv').oninput=e=>{s.vol=+e.target.value};$('au').onchange=e=>{s.adhanUrl=e.target.value.trim()};
- on(b,'[data-k]',e=>{const k=e.dataset.k;let v=e.dataset.v;v=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;s[k]=v;if(k==='quality')resizeR();renderMenu()});
+ on(b,'[data-k]',e=>{const k=e.dataset.k;let v=e.dataset.v;v=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;s[k]=v;if(k==='quality'||k==='pix')resizeR();renderMenu()});
  const JM={muh:[1,1],sha:[8,1],ram:[9,1],fit:[10,1],adh:[12,10],maw:[3,12]};on(b,'[data-j]',e=>{const j=JM[e.dataset.j];let y=1448;S.t=tOfHijri(y,j[0],j[1],S.set.hijriAdj+S.hOff)+8*60;G.dt=dateOf(S.t,S.set.hijriAdj+S.hOff);genMissions();saveS();closeMenu();banner('<b class="gold">'+dateStr(G.dt,'h')+'</b>',2500)});
  $('nw').onclick=()=>{if(confirm('سيُمسح كل التقدم. متأكد؟')){try{localStorage.removeItem(SKEY);localStorage.removeItem(SBK)}catch(e){}location.reload()}};
  $('ex').onclick=()=>{saveS();const js=localStorage.getItem(SKEY)||'';try{navigator.clipboard.writeText(js);toast('تم النسخ','good')}catch(e){prompt('انسخ:',js)}};
@@ -985,7 +995,7 @@ function showStart(){const has=loadS();const st=$('start');st.innerHTML=`<h1>س�
  const start=fresh=>{if(fresh){S=defS();try{localStorage.removeItem(SKEY);localStorage.removeItem(SBK)}catch(e){}}st.style.display='none';boot(S.vanCity&&CITIES[S.vanCity]?S.vanCity:S.city&&CITIES[S.city]?S.city:'MA',!fresh&&!!S.van);audioInit()};
  $('go').onclick=()=>{start(false);if(!has)openMenu('map')};if($('nw2'))$('nw2').onclick=()=>start(true)}
 let last=0,tm=0;
-function boot(id,keep){S.started=true;enterCity(id,keep);G.paused=false;last=performance.now();requestAnimationFrame(loop)}
+function boot(id,keep){S.started=true;if(S.set.pix==null)S.set.pix=2;resizeR();enterCity(id,keep);G.paused=false;last=performance.now();requestAnimationFrame(loop)}
 let ema=16.7,minDt=99,nF=0,evalT=0,okT=0,noUp=0,fpsT=0,fpsN=0;
 function perf(raw,now){if(raw>.3)return;const ms=raw*1000;nF++;ema+=(ms-ema)*.08;if(nF<60)minDt=Math.min(minDt,Math.max(ms,4));fpsN++;
  if(S.set.fps&&now-fpsT>500){const e=$('fps');if(e){e.style.display='block';e.textContent=Math.round(fpsN*1000/(now-fpsT))+' إطار/ث • دقة '+Math.round(RS*100)+'%'}fpsT=now;fpsN=0}else if(!S.set.fps){const e=$('fps');if(e)e.style.display='none'}
